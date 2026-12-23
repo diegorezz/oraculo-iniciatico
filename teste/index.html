@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oráculo Iniciático · versão de teste</title>
+<style>
+:root{--papel:#efe6d2;--painel:#f7f2e7;--tinta:#3a3530;--suave:#5f574a;--ouro:#c99a2e;--tijolo:#99463c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.6 system-ui,sans-serif;text-align:center}
+main{max-width:880px;margin:0 auto;padding:32px 16px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:2rem;color:var(--tijolo)}
+button{font:inherit;cursor:pointer;margin:6px;padding:10px 20px;border-radius:8px;border:1px solid var(--tijolo);background:var(--painel);color:var(--tijolo)}
+button:hover{background:var(--tijolo);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+#mesa{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:24px 0}
+article{width:250px;background:var(--painel);border:1px solid #d8ccb0;border-radius:12px;padding:16px}
+article small{color:var(--suave);text-transform:uppercase;letter-spacing:.08em}
+.carta{display:block;margin:12px auto;width:170px;max-width:100%;border-radius:10px;box-shadow:0 2px 10px #0003}
+.invertida .carta{transform:rotate(180deg)}
+article p{margin:8px 0 0}
+footer{color:var(--suave);font-size:.9rem;border-top:1px solid #d8ccb0;padding-top:16px}
+a{color:var(--tijolo)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Oráculo Iniciático</h1>
+  <p>Versão de teste: mesa de tiragens dos 22 Arcanos Maiores. Pense na sua pergunta e escolha a tiragem.</p>
+  <div>
+    <button data-qtd="1">Tirar 1 carta</button>
+    <button data-qtd="3">Tirar 3 cartas</button>
+  </div>
+  <div id="mesa" aria-live="polite"></div>
+  <footer>
+    <p>Material de estudo e reflexão; não substitui orientação profissional.</p>
+    <p>A versão completa traz Arcano do Dia, Diário de Estudo e Grimório: <a href="https://guiatarotiniciatico.online">conheça o app</a>.</p>
+  </footer>
+</main>
+<script src="arcanos.js"></script>
+<script>
+const POSICOES = { 1: ['Mensagem'], 3: ['Passado', 'Presente', 'Futuro'] };
+function tirar(qtd) {
+  const baralho = ARCANOS.slice();
+  return POSICOES[qtd].map(posicao => {
+    const [carta] = baralho.splice(Math.floor(Math.random() * baralho.length), 1);
+    return { posicao, carta, invertida: Math.random() < 0.5 };
+  });
+}
+function no(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+document.querySelectorAll('button[data-qtd]').forEach(botao => botao.addEventListener('click', () => {
+  document.querySelector('#mesa').replaceChildren(...tirar(Number(botao.dataset.qtd)).map(({ posicao, carta, invertida }) => {
+    const bloco = no('article', '', invertida ? 'invertida' : '');
+    const face = no('img', '', 'carta');
+    face.src = 'cartas/' + carta.img + '.webp';
+    face.alt = carta.nome;
+    bloco.append(no('small', posicao), face, no('h3', carta.nome), no('small', invertida ? 'Invertida' : 'Direita'), no('p', invertida ? carta.i : carta.d));
+    return bloco;
+  }));
+}));
+</script>
+</body>
+</html>

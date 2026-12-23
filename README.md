@@ -4,6 +4,8 @@ Aplicativo web responsivo dos 22 Arcanos Maiores, criado, publicado e colocado √
 
 **Site:** https://guiatarotiniciatico.online
 
+**Teste gr√°tis (mesa de tiragens, sem login):** https://diegorezz.github.io/oraculo-iniciatico/teste/
+
 ## Telas do aplicativo
 
 <table>

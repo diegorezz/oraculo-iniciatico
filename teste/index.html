@@ -4,66 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oráculo Iniciático · versão de teste</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tema-papiro.css">
 <style>
-:root{--papel:#efe6d2;--painel:#f7f2e7;--tinta:#3a3530;--suave:#5f574a;--ouro:#c99a2e;--tijolo:#99463c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.6 system-ui,sans-serif;text-align:center}
-main{max-width:880px;margin:0 auto;padding:32px 16px}
-h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}
-h1{font-size:2rem;color:var(--tijolo)}
-button{font:inherit;cursor:pointer;margin:6px;padding:10px 20px;border-radius:8px;border:1px solid var(--tijolo);background:var(--painel);color:var(--tijolo)}
-button:hover{background:var(--tijolo);color:#fff}
-button:focus-visible,a:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
-#mesa{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:24px 0}
-article{width:250px;background:var(--painel);border:1px solid #d8ccb0;border-radius:12px;padding:16px}
-article small{color:var(--suave);text-transform:uppercase;letter-spacing:.08em}
-.carta{display:block;margin:12px auto;width:170px;max-width:100%;border-radius:10px;box-shadow:0 2px 10px #0003}
-.invertida .carta{transform:rotate(180deg)}
-article p{margin:8px 0 0}
-footer{color:var(--suave);font-size:.9rem;border-top:1px solid #d8ccb0;padding-top:16px}
-a{color:var(--tijolo)}
+.tab-btn:disabled { opacity:.55; cursor:default; }
+button.deck-card-item { padding:0; font:inherit; }
+.teste-nota { text-align:center; margin:18px 16px; } .teste-nota a { color:#99463c; }
 </style>
 </head>
 <body>
-<main>
+<div class="star-bg"></div>
+<header>
+  <div class="top-bar"><div class="brand-badge"><span>✦</span> Guia Tarot Iniciático • Versão de teste</div></div>
   <h1>Oráculo Iniciático</h1>
-  <p>Versão de teste: mesa de tiragens dos 22 Arcanos Maiores. Pense na sua pergunta e escolha a tiragem.</p>
-  <div>
-    <button data-qtd="1">Tirar 1 carta</button>
-    <button data-qtd="3">Tirar 3 cartas</button>
-  </div>
-  <div id="mesa" aria-live="polite"></div>
-  <footer>
-    <p>Material de estudo e reflexão; não substitui orientação profissional.</p>
-    <p>A versão completa traz Arcano do Dia, Diário de Estudo e Grimório: <a href="https://guiatarotiniciatico.online">conheça o app</a>.</p>
-  </footer>
+  <p class="subtitle">Uma mesa de Tarô para estudar os 22 Arcanos Maiores, registrar reflexões e transformar símbolos em ações conscientes.</p>
+  <nav class="tabs-nav" aria-label="Seções do app">
+    <button class="tab-btn active"><span>✦</span> Oráculo &amp; Mesa</button>
+    <button class="tab-btn" disabled title="Na versão completa"><span>☼</span> Arcano do Dia</button>
+    <button class="tab-btn" disabled title="Na versão completa">Estudos</button>
+    <button class="tab-btn" disabled title="Na versão completa"><span>✦</span> Grimório &amp; Alma</button>
+  </nav>
+</header>
+<main class="main-wrapper">
+  <section class="tab-content active">
+    <div class="glass-panel">
+      <form class="oracle-form" onsubmit="event.preventDefault(); abrirMesa();">
+        <div class="form-group">
+          <label for="spreadType"><span>✦</span> Escolha a Consulta Desejada:</label>
+          <select id="spreadType">
+            <option value="3">Tríade da Jornada (3 Cartas: Situação Atual, Atenção, Orientação)</option>
+            <option value="1">Reflexão Rápida (1 Arcano de Orientação)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="question"><span>✦</span> Qual a sua dúvida, foco ou intenção para o Oráculo?</label>
+          <div class="input-container"><input type="text" id="question" placeholder="Ex: O que esta situação está me ensinando?" autocomplete="off" minlength="3" maxlength="240" required></div>
+          <div class="chips-categories-row">
+            <span class="chips-category-label">Sugestões de Foco:</span>
+            <div class="suggestion-chips">
+              <button type="button" class="chip">✦ O que esta situação está me ensinando?</button>
+              <button type="button" class="chip">✦ O que preciso observar com mais atenção?</button>
+              <button type="button" class="chip">✦ Que atitude este momento pede de mim?</button>
+            </div>
+          </div>
+        </div>
+        <div class="oracle-action-buttons">
+          <button type="submit" class="btn-primary btn-large-glow">Abrir Mesa de Tiragens e escolher as cartas</button>
+          <button type="button" class="btn-secondary" onclick="tiragemRapida()">Tiragem rápida</button>
+        </div>
+      </form>
+      <div id="interactiveDeckSection" class="interactive-deck-container" style="display: none;">
+                    <div class="deck-header-bar">
+                        <div class="deck-prompt-info">
+                            <span class="pulse-sparkle">✦</span>
+                            <span id="deckSelectionPrompt">Passe o cursor sobre as cartas e escolha com a sua intuição:</span>
+                        </div>
+                        
+                        <div class="deck-controls">
+                            <button type="button" class="btn-small-gold" onclick="embaralharMesa()">
+                                <span></span> Embaralhar Baralho
+                            </button>
+                            <button type="button" class="btn-small-secondary" onclick="escolherRestantes()">
+                                <span></span> Escolher Restantes
+                            </button>
+                            <button type="button" class="btn-small-ghost" onclick="fecharMesa()">
+                                <span>✕</span> Fechar Mesa
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bandeja de Cartas Selecionadas até o momento -->
+                    <div class="picked-slots-tray" id="pickedSlotsTray"></div>
+
+                    <!-- A Mesa com as 22 Cartas em leque/grid 3D -->
+                    <div class="interactive-deck-board" id="interactiveDeckBoard"></div>
+                </div>
+      <div id="resultsContainer" class="results-container" style="display: none;">
+        <div id="spreadInfo" class="spread-header-info"></div>
+        <div id="results" class="spread-results"></div>
+        <div class="reading-buttons"><button type="button" class="btn-secondary" onclick="novaConsulta()">Nova Consulta</button></div>
+      </div>
+    </div>
+  </section>
 </main>
+<footer class="teste-nota">
+  <p>Versão de teste: nada é salvo. Material de estudo e reflexão; não substitui orientação profissional.</p>
+  <p>A versão completa traz mais tiragens, Arcano do Dia, Estudos e Grimório: <a href="https://guiatarotiniciatico.online">conheça o app</a>.</p>
+</footer>
+<div id="breathModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="breathPhaseTitle">
+        <div class="modal-content breath-modal-card">
+            <div class="breath-visual-container">
+                <div class="breath-orb-outer">
+                    <div class="breath-orb-core"></div>
+                </div>
+            </div>
+            
+            <h3 id="breathPhaseTitle" class="breath-title">Inspire serenamente...</h3>
+            <p id="breathPhaseDesc" class="breath-desc">
+                Feche os olhos por alguns instantes e sintonize seu coração com a sua pergunta.
+            </p>
+
+            <div class="breath-actions">
+                <button type="button" class="btn-primary" onclick="irParaMesa()">
+                    <span>✦</span> Estou Pronto • Escolher as Cartas
+                </button>
+                <button type="button" class="btn-secondary" onclick="irParaMesa()">
+                    Pular Ritual
+                </button>
+            </div>
+        </div>
+    </div>
 <script src="arcanos.js"></script>
+<script src="mesa.js"></script>
 <script>
-const POSICOES = { 1: ['Mensagem'], 3: ['Passado', 'Presente', 'Futuro'] };
-function tirar(qtd) {
-  const baralho = ARCANOS.slice();
-  return POSICOES[qtd].map(posicao => {
-    const [carta] = baralho.splice(Math.floor(Math.random() * baralho.length), 1);
-    return { posicao, carta, invertida: Math.random() < 0.5 };
-  });
-}
-function no(tag, texto, classe) {
-  const e = document.createElement(tag);
-  if (texto) e.textContent = texto;
-  if (classe) e.className = classe;
-  return e;
-}
-document.querySelectorAll('button[data-qtd]').forEach(botao => botao.addEventListener('click', () => {
-  document.querySelector('#mesa').replaceChildren(...tirar(Number(botao.dataset.qtd)).map(({ posicao, carta, invertida }) => {
-    const bloco = no('article', '', invertida ? 'invertida' : '');
-    const face = no('img', '', 'carta');
-    face.src = 'cartas/' + carta.img + '.webp';
-    face.alt = carta.nome;
-    bloco.append(no('small', posicao), face, no('h3', carta.nome), no('small', invertida ? 'Invertida' : 'Direita'), no('p', invertida ? carta.i : carta.d));
-    return bloco;
-  }));
-}));
+document.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { const q = document.getElementById('question'); q.value = c.textContent.replace('✦ ', ''); q.focus(); }; });
 </script>
 </body>
 </html>

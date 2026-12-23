@@ -1,12 +1,5 @@
 const ARCANOS = [
  {
-  "n": "0",
-  "nome": "O Louco",
-  "img": "21",
-  "d": "Partida corajosa, espontaneidade, liberdade interior, início sem amarras.",
-  "i": "Imprudência cega, distração, fuga de responsabilidades e precipitação."
- },
- {
   "n": "I",
   "nome": "O Mago",
   "img": "00",
@@ -152,5 +145,12 @@ const ARCANOS = [
   "img": "20",
   "d": "Realização plena, conquista total, integração cósmica, triunfo e êxito duradouro.",
   "i": "Conclusão que se arrasta, pequenas pendências para fechar o ciclo."
+ },
+ {
+  "n": "0",
+  "nome": "O Louco",
+  "img": "21",
+  "d": "Partida corajosa, espontaneidade, liberdade interior, início sem amarras.",
+  "i": "Imprudência cega, distração, fuga de responsabilidades e precipitação."
  }
 ];
